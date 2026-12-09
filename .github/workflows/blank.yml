@@ -21,3 +21,18 @@ jobs:
       - name: Show Unity version
         run: cat ProjectSettings/ProjectVersion.txt
 
+name: MOD LAB Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Test workflow
+        run: echo "MOD LAB workflow is running!"
+
