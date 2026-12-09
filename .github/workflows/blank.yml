@@ -1,60 +1,47 @@
 
-name: MOD LAB V3 ARM64 Build
+name: MOD LAB V4 Build
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+      - name: Install Android NDK
+        uses: android-actions/setup-android@v3
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: 'platform-tools'
-
-      - name: Install NDK
+      - name: Install CMake and NDK
         run: |
-          sdkmanager --install "ndk;27.0.12077973"
+          sdkmanager "cmake;3.22.1" "ndk;27.0.12077973"
 
-      - name: Extract MOD LAB ZIP
+      - name: Check source files
         run: |
-          mkdir -p project
-          unzip -o MOD_LAB_V3_Build.zip -d project
-          find project -type f
+          ls -la
+          ls -la src
+          test -f CMakeLists.txt
+          test -f src/modlab.cpp
+          test -f src/modlab_native.cpp
 
-      - name: Find CMake Project
+      - name: Build ARM64 library
         run: |
-          find project -name CMakeLists.txt
-
-      - name: Configure CMake
-        run: |
-          cmake -S project -B build \
+          cmake -S . -B build-android \
             -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/27.0.12077973/build/cmake/android.toolchain.cmake" \
             -DANDROID_ABI=arm64-v8a \
             -DANDROID_PLATFORM=29 \
             -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-android
 
-      - name: Compile MOD LAB
-        run: cmake --build build --parallel 2
-
-      - name: Upload Library
+      - name: Upload library
         uses: actions/upload-artifact@v4
         with:
-          name: MOD-LAB-V3-ARM64
-          path: build/**/*.so
+          name: MOD-LAB-ARM64
+          path: build-android/**/*.so
           if-no-files-found: error
 
