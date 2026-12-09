@@ -1,5 +1,5 @@
 
-name: MOD LAB V4 Build
+name: MOD LAB V4 Android Build
 
 on:
   workflow_dispatch:
@@ -11,34 +11,42 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout MOD LAB
         uses: actions/checkout@v4
 
-      - name: Install Android NDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install CMake and NDK
+      - name: Install Android tools
         run: |
-          sdkmanager "cmake;3.22.1" "ndk;27.0.12077973"
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
+            -name sdkmanager -type f | head -n 1)
 
-      - name: Check source files
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found"
+            exit 1
+          fi
+
+          yes | "$SDKMANAGER" --licenses || true
+
+          "$SDKMANAGER" --install \
+            "ndk;27.0.12077973" \
+            "cmake;3.22.1"
+
+      - name: Check MOD LAB files
         run: |
-          ls -la
-          ls -la src
           test -f CMakeLists.txt
           test -f src/modlab.cpp
           test -f src/modlab_native.cpp
 
-      - name: Build ARM64 library
+      - name: Build ARM64
         run: |
           cmake -S . -B build-android \
             -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/27.0.12077973/build/cmake/android.toolchain.cmake" \
             -DANDROID_ABI=arm64-v8a \
             -DANDROID_PLATFORM=29 \
             -DCMAKE_BUILD_TYPE=Release
+
           cmake --build build-android
 
-      - name: Upload library
+      - name: Upload MOD LAB
         uses: actions/upload-artifact@v4
         with:
           name: MOD-LAB-ARM64
