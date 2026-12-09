@@ -1,0 +1,23 @@
+
+name: MOD LAB Unity Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check project files
+        run: |
+          echo "Checking MOD LAB project..."
+          test -d Assets
+          test -f ProjectSettings/ProjectVersion.txt
+
+      - name: Show Unity version
+        run: cat ProjectSettings/ProjectVersion.txt
+
